@@ -1,7 +1,7 @@
 import { generateJSON } from "../services/aiService.js";
 export async function generateInterviewQuestions(interview,resumeAnalysis = null) {
   const {
-    role,
+    role, 
     difficulty,
     topics,
     questionCount,
