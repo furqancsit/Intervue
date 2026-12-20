@@ -4,7 +4,7 @@ import Interview from "../models/interview.model.js";
 import InterviewSession from "../models/InterviewSession.js";
 import User from "../models/user.model.js";
 import { generateInterviewQuestions } from "../utils/generateInterviewQuestions.js";
-import Resume from "../models/Resume.model.js";
+import Resume from "../models/resume.model.js";
 const PLAN_LIMITS = {
   free: 1,
   paid: 5,
