@@ -1,5 +1,4 @@
-import { generateJSON } from "../services/aiService.js";
-
+import { generateJSON } from "../services/aiService";
 export async function generateInterviewQuestions(interview,resumeAnalysis = null) {
   const {
     role,
