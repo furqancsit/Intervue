@@ -3,7 +3,7 @@ import Interview from "../models/interview.model.js";
 
 import InterviewSession from "../models/InterviewSession.js";
 import User from "../models/user.model.js";
-import { generateInterviewQuestions } from "../utils/generateInterviewQuestion.js";
+import { generateInterviewQuestions } from "../utils/generateInterviewQuestions.js";
 import Resume from "../models/Resume.model.js";
 const PLAN_LIMITS = {
   free: 1,
