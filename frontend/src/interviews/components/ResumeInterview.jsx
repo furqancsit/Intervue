@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
-import { getApiErrorMessage } from "../../utils/notifications";
+import { getApiErrorMessage, toastApiPromise } from "../../utils/notifications";
 
 const ResumeInterview = () => {
   const navigate = useNavigate();
@@ -23,6 +23,7 @@ const ResumeInterview = () => {
   const [file, setFile] = useState(null);
   const [dragActive, setDragActive] = useState(false);
   const [error, setError] = useState("");
+  const [isUploading, setIsUploading] = useState(false);
 
   const MAX_SIZE = 5 * 1024 * 1024;
   const ALLOWED_TYPES = [
@@ -68,20 +69,28 @@ const ResumeInterview = () => {
   };
 
   const handleContinue = async () => {
+    if (isUploading) return;
     if (!file) {
       setError("Please select a resume first.");
       return;
     }
 
     try {
+      setIsUploading(true);
       const formData = new FormData();
 
       formData.append("resume", file);
-
-      const res = await axios.post("/api/v1/resume/upload", formData);
+      const res = await toastApiPromise(
+        axios.post("/api/v1/resume/upload", formData),
+        {
+          loading: "Uploading resume...",
+          success: "Resume uploaded successfully!",
+          error: "Failed to upload resume",
+        },
+      );
 
       const resumeId = res.data.resume._id;
-      console.log("IDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD", resumeId);
+      console.log("Resume ID", resumeId);
 
       navigate(`/resume-analysis/${resumeId}`);
 
@@ -90,9 +99,8 @@ const ResumeInterview = () => {
       // Navigate to the next page if needed
       // navigate("/interview");
     } catch (error) {
-      console.error("Upload failed:", error);
-
       getApiErrorMessage(error);
+      setIsUploading(false);
     }
   };
   return (
@@ -263,14 +271,14 @@ const ResumeInterview = () => {
               Cancel
             </button>
 
-            <button
-              disabled={!file}
-              onClick={handleContinue}
-              className="flex items-center justify-center gap-2 rounded-xl bg-amber-300 px-7 py-3 text-sm font-bold text-black transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              Continue
-              <ArrowRight size={18} />
-            </button>
+           <button
+  disabled={!file || isUploading}
+  onClick={handleContinue}
+  className="flex items-center justify-center gap-2 rounded-xl bg-amber-300 px-7 py-3 text-sm font-bold text-black transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-40"
+>
+  {isUploading ? "Uploading..." : "Continue"}
+  <ArrowRight size={18} />
+</button>
           </div>
         </div>
 

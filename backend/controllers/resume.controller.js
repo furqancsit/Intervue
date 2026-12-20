@@ -1,4 +1,5 @@
 import { analyzeResume } from "../services/resumeAnalysis.service.js";
+import checkResumeAnalysisLimit from "../config/checkResumeAnalysisLimit.js";
 import Resume from "../models/Resume.model.js";
 export const analyzeResumeController = async (req, res) => {
   try {
@@ -6,70 +7,162 @@ export const analyzeResumeController = async (req, res) => {
 
     const resume = await Resume.findOne({
       _id: resumeId,
-      user: req.userId
+      user: req.userId,
     });
 
     if (!resume) {
       return res.status(404).json({
         success: false,
-        message: "Resume not found"
+        message: "Resume not found",
       });
     }
 
-   if (!resume.extractedText?.trim()) {
-  return res.status(400).json({
+    if (!resume.extractedText?.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "Resume text is not available",
+      });
+    }
+
+    // Check resume analysis limit
+const limitCheck = await checkResumeAnalysisLimit(req.userId);
+
+if (!limitCheck.allowed) {
+  return res.status(limitCheck.status).json({
     success: false,
-    message: "Resume text is not available"
+    code: limitCheck.code,
+    message: limitCheck.message,
   });
 }
 
-// NEW CHECK
-if (resume.analysisStatus === "completed") {
- 
-  return res.status(200).json({
-    success: true,
-    message: "Resume already analyzed",
-    data: resume,
+// Atomically reserve one analysis credit
+const limit = limitCheck.limit;
+
+const updatedUser = await User.findOneAndUpdate(
+  {
+    _id: req.userId,
+    resumeAnalysisUsed: { $lt: limit },
+  },
+  {
+    $inc: {
+      resumeAnalysisUsed: 1,
+    },
+  },
+  {
+    new: true,
+  }
+);
+
+if (!updatedUser) {
+  return res.status(403).json({
+    success: false,
+    code: "RESUME_ANALYSIS_LIMIT_REACHED",
+    message: "You have reached your resume analysis limit.",
   });
 }
 
-// Run AI analysis
-const analysis = await analyzeResume(resume.extractedText);
-const updatedResume = await Resume.findOneAndUpdate(
+    // NEW CHECK
+    if (resume.analysisStatus === "completed") {
+      return res.status(200).json({
+        success: true,
+        message: "Resume already analyzed",
+        data: resume,
+      });
+    }
+
+    const claimedResume = await Resume.findOneAndUpdate(
       {
         _id: resumeId,
         user: req.userId,
+        analysisStatus: { $nin: ["completed", "processing"] },
       },
       {
         $set: {
-          skills: analysis.skills,
-          experience: analysis.experience,
-          projects: analysis.projects,
-          suggestedRole: analysis.suggestedRole,
-          experienceLevel: analysis.experienceLevel,
-          analysisStatus: "completed",
+          analysisStatus: "processing",
         },
       },
       {
         new: true,
-        runValidators: true,
-      }
+      },
     );
 
-    if (!updatedResume) {
-      return res.status(404).json({
-        success: false,
-        message: "Resume not found during update",
+    // If another request already claimed or completed it
+    if (!claimedResume) {
+      const latestResume = await Resume.findOne({
+        _id: resumeId,
+        user: req.userId,
+      });
+
+      if (!latestResume) {
+        return res.status(404).json({
+          success: false,
+          message: "Resume not found",
+        });
+      }
+
+      return res.status(200).json({
+        success: true,
+        message:
+          latestResume.analysisStatus === "completed"
+            ? "Resume already analyzed"
+            : "Resume analysis is already processing",
+        data: latestResume,
       });
     }
 
-    // 5. Return updated resume
-    return res.status(200).json({
-      success: true,
-      message: "Resume analyzed successfully",
-      data: updatedResume,
-    });
+    try {
+      // Run AI analysis only once
+      const analysis = await analyzeResume(claimedResume.extractedText);
 
+      // Save analysis result
+      const updatedResume = await Resume.findOneAndUpdate(
+        {
+          _id: resumeId,
+          user: req.userId,
+          analysisStatus: "processing",
+        },
+        {
+          $set: {
+            skills: analysis.skills,
+            experience: analysis.experience,
+            projects: analysis.projects,
+            suggestedRole: analysis.suggestedRole,
+            experienceLevel: analysis.experienceLevel,
+            analysisStatus: "completed",
+          },
+        },
+        {
+          new: true,
+          runValidators: true,
+        },
+      );
+
+      if (!updatedResume) {
+        throw new Error("Resume update failed");
+      }
+
+      return res.status(200).json({
+        success: true,
+        message: "Resume analyzed successfully",
+        data: updatedResume,
+      });
+    } catch (error) {
+      // Reset status if AI analysis fails
+      await Resume.findOneAndUpdate(
+        {
+          _id: resumeId,
+          user: req.userId,
+          analysisStatus: "processing",
+        },
+        {
+          $set: {
+            analysisStatus: "pending",
+          },
+        },
+      );
+
+      throw error;
+    }
   } catch (error) {
     console.error("Resume analysis error:", error);
 
@@ -100,7 +193,6 @@ export const getResumeAnalysisController = async (req, res) => {
       success: true,
       data: resume,
     });
-
   } catch (error) {
     console.error(error);
 

@@ -4,7 +4,7 @@ import Interview from "../models/interview.model.js";
 import InterviewSession from "../models/InterviewSession.js";
 import User from "../models/user.model.js";
 import { generateInterviewQuestions } from "../utils/generateInterviewQuestion.js";
-import Resume from "../models/resume.model.js";
+import Resume from "../models/Resume.model.js";
 const PLAN_LIMITS = {
   free: 1,
   paid: 5,
@@ -25,25 +25,7 @@ const createInterview = async (req, res) => {
       resumeId,
     } = req.body;
 
-    // 1. Validate resume
-    let resume = null;
-
-    if (resumeId) {
-      resume = await Resume.findOne({
-        _id: resumeId,
-        user: req.userId,
-        analysisStatus: "completed",
-      });
-
-      if (!resume) {
-        return res.status(404).json({
-          success: false,
-          message: "Analyzed resume not found",
-        });
-      }
-    }
-
-    // 2. Validate required fields
+    // 1. Validate required fields
     if (!title?.trim() || !role?.trim() || !experienceLevel) {
       return res.status(400).json({
         success: false,
@@ -62,23 +44,42 @@ const createInterview = async (req, res) => {
       });
     }
 
-    // 3. Start MongoDB transaction
+    // 2. Validate resume
+    let resume = null;
+
+    if (resumeId) {
+      resume = await Resume.findOne({
+        _id: resumeId,
+        user: req.userId,
+        analysisStatus: "completed",
+      });
+
+      if (!resume) {
+        return res.status(404).json({
+          success: false,
+          message: "Analyzed resume not found",
+        });
+      }
+    }
+
+    // 3. Start transaction
     session = await mongoose.startSession();
 
     let interview;
     let usage;
 
     await session.withTransaction(async () => {
+
       // 4. Get user
       const user = await User.findById(req.userId)
-        .select("plan")
+        .select("plan freeInterviewUsed monthlyInterviewUsage")
         .session(session);
 
       if (!user) {
         throw new Error("USER_NOT_FOUND");
       }
 
-      // 5. Get plan limit
+      // 5. Get plan and limit
       const plan = user.plan ?? "free";
       const limit = PLAN_LIMITS[plan];
 
@@ -86,35 +87,74 @@ const createInterview = async (req, res) => {
         throw new Error("INVALID_USER_PLAN");
       }
 
-      // 6. Atomically reserve one interview slot
-      const updatedUser = await User.findOneAndUpdate(
-        {
-          _id: req.userId,
-          plan,
-          interviewUsage: { $lt: limit },
-        },
-        {
-          $inc: { interviewUsage: 1 },
-        },
-        {
-          new: true,
-          session,
-        },
-      );
+      // 6. Free user logic
+      if (plan === "free") {
 
-      // No available slot
-      if (!updatedUser) {
-        throw new Error("INTERVIEW_LIMIT_REACHED");
+        const updatedUser = await User.findOneAndUpdate(
+          {
+            _id: req.userId,
+            plan: "free",
+            freeInterviewUsed: false,
+          },
+          {
+            $set: {
+              freeInterviewUsed: true,
+            },
+          },
+          {
+            new: true,
+            session,
+          }
+        );
+
+        if (!updatedUser) {
+          throw new Error("INTERVIEW_LIMIT_REACHED");
+        }
+
+        usage = {
+          plan,
+          limit,
+          used: 1,
+          remaining: 0,
+        };
+
       }
 
-      usage = {
-        plan,
-        limit,
-        used: updatedUser.interviewUsage,
-        remaining: limit - updatedUser.interviewUsage,
-      };
+      // 7. Paid user logic
+      else if (plan === "paid") {
 
-      // 7. Create interview in the same transaction
+        const updatedUser = await User.findOneAndUpdate(
+          {
+            _id: req.userId,
+            plan: "paid",
+            monthlyInterviewUsage: { $lt: limit },
+          },
+          {
+            $inc: {
+              monthlyInterviewUsage: 1,
+            },
+          },
+          {
+            new: true,
+            session,
+          }
+        );
+
+        if (!updatedUser) {
+          throw new Error("INTERVIEW_LIMIT_REACHED");
+        }
+
+        usage = {
+          plan,
+          limit,
+          used: updatedUser.monthlyInterviewUsage,
+          remaining:
+            limit - updatedUser.monthlyInterviewUsage,
+        };
+
+      }
+
+      // 8. Create interview
       const [createdInterview] = await Interview.create(
         [
           {
@@ -130,20 +170,21 @@ const createInterview = async (req, res) => {
             resume: resume?._id || null,
           },
         ],
-        { session },
+        { session }
       );
 
       interview = createdInterview;
     });
 
-    // 8. Transaction successfully committed
     return res.status(201).json({
       success: true,
       message: "Interview created successfully",
       data: interview,
       usage,
     });
+
   } catch (error) {
+
     if (error.message === "INTERVIEW_LIMIT_REACHED") {
       return res.status(403).json({
         success: false,
@@ -156,6 +197,13 @@ const createInterview = async (req, res) => {
       return res.status(404).json({
         success: false,
         message: "User not found",
+      });
+    }
+
+    if (error.message === "INVALID_USER_PLAN") {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid user plan",
       });
     }
 
@@ -172,12 +220,14 @@ const createInterview = async (req, res) => {
       success: false,
       message: "Failed to create interview",
     });
+
   } finally {
     if (session) {
       await session.endSession();
     }
   }
 };
+
 
 const startInterview = async (req, res) => {
   try {
@@ -273,7 +323,7 @@ const startInterview = async (req, res) => {
       user: req.userId,
       interview: interview._id,
       questions: questions,
-      answer: [],
+      answers: [],
       status: "in_progress",
     });
 
@@ -301,59 +351,6 @@ const startInterview = async (req, res) => {
     });
   }
 };
-
-// session exist
-// if not then create
-// if yes then continue saw progress or status
-// const getInterviews = async (req, res) => {
-//   try {
-//     const interviews = await Interview.find({
-//       user: req.userId,
-//       status: "active",
-//     })
-//       .sort({ createdAt: -1 })
-//       .lean();
-
-//     const interviewIds = interviews.map((item) => item._id);
-
-//     const sessions = interviewIds.length
-//       ? await InterviewSession.find({
-//           user: req.userId,
-//           interview: { $in: interviewIds },
-//         })
-//           .sort({ createdAt: -1 })
-//           .lean()
-//       : [];
-
-//     const latestSessionMap = new Map();
-
-//     for (const session of sessions) {
-//       const id = session.interview.toString();
-
-//       if (!latestSessionMap.has(id)) {
-//         latestSessionMap.set(id, session);
-//       }
-//     }
-
-//     const data = interviews.map((interview) => ({
-//       ...interview,
-//       latestSession: latestSessionMap.get(interview._id.toString()) || null,
-//     }));
-
-//     return res.status(200).json({
-//       success: true,
-//       count: data.length,
-//       data,
-//     });
-//   } catch (error) {
-//     console.error("Get interviews error:", error);
-
-//     return res.status(500).json({
-//       success: false,
-//       message: "Failed to fetch interviews",
-//     });
-//   }
-// };
 
 const getInterviews = async (req, res) => {
   try {

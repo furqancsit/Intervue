@@ -201,7 +201,7 @@ const changePassword = async (req, res) => {
     }
 
     // 2. Find logged-in user
-    const user = await User.findById(req.userId);
+    const user = await User.findById(req.userId).select("+password");
 
     if (!user) {
       return res.status(404).json({
@@ -210,10 +210,7 @@ const changePassword = async (req, res) => {
     }
 
     // 3. Check old password
-    const isMatch = await bcrypt.compare(
-      oldPassword,
-      user.password
-    );
+    const isMatch = await user.isPasswordCorrect(oldPassword);
 
     if (!isMatch) {
       return res.status(400).json({
@@ -221,11 +218,8 @@ const changePassword = async (req, res) => {
       });
     }
 
-    // 4. Hash new password
-    const hashedPassword = await bcrypt.hash(newPassword, 12);
-
-    // 5. Update password
-    user.password = hashedPassword;
+    // 4. Update password
+    user.password = newPassword;
 
     await user.save();
 

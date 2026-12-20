@@ -4,7 +4,7 @@ import { Bot, MessageSquare, Target, ChartNoAxesCombined } from "lucide-react";
 const features = [
   {
     icon: Bot,
-    title: "AI Live Interview",
+    title: "AI Interview",
     description:
       "Experience realistic interviews with an AI interviewer that asks relevant questions.",
   },
@@ -39,7 +39,7 @@ const Features = () => {
             Why Prepwise
           </span>
 
-          <h2 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
+          <h2 className="mt-4 text-2xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
             Everything you need to
             <span className="block text-amber-300">
               ace your interviews.
@@ -48,7 +48,7 @@ const Features = () => {
 
           <p className="mt-5 text-sm leading-7 text-slate-400 sm:text-base">
             Smarter preparation, personalized feedback, and
-            AI-powered practice to help you perform with confidence.
+            AI-powered practice.
           </p>
         </div>
 

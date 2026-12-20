@@ -27,7 +27,7 @@ const Hero = () => {
 
             {/* Heading */}
             <h1
-             className="
+              className="
     font-sans
     text-[38px]
     sm:text-5xl
@@ -37,7 +37,7 @@ const Hero = () => {
     leading-[1.05]
     tracking-[-0.045em]
   "
->
+            >
               Practice interviews
               <span className="block text-amber-300">with AI.</span>
             </h1>
@@ -161,8 +161,7 @@ const Hero = () => {
             </h2>
 
             <p className="mx-auto mt-2 max-w-lg text-xs leading-5 text-zinc-400 sm:mt-3 sm:text-sm sm:leading-6">
-              practice your answers,
-              and improve with instant AI feedback.
+              practice your answers, and improve with instant AI feedback.
             </p>
           </div>
 
@@ -281,8 +280,6 @@ const Hero = () => {
               </span>
             </div>
           </div>
-
-         
         </div>
       </section>
     </>

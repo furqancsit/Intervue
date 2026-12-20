@@ -1,42 +1,52 @@
+
+
+
 import { generateJSON } from "../services/aiService.js";
 
-export const evaluateInterview = async ({ role, questions, answers }) => {
+export const evaluateInterview = async ({
+  role,
+  questions,
+  answers,
+}) => {
   const result = await generateJSON({
     instructions: `
       Evaluate the candidate's interview answers for the role: ${role}.
 
-      Score each answer from 0 to 10 based on correctness,
-      relevance, clarity, and completeness.
+      Score each answer from 0 to 10 based on:
+      - Technical correctness
+      - Relevance
+      - Clarity
+      - Completeness
 
-      Match each questionFeedback.questionId to the corresponding
-      question's actual MongoDB _id. Do not use the question order.
+      Match each questionFeedback.questionId to the
+      corresponding actual MongoDB question _id.
 
-      Return only a JSON object with this exact structure:
+      Include feedback for every question.
+      If an answer is missing, assign score 0.
+
+      Return only JSON with this structure:
+
       {
-        "overallScore": 75,
-        "performance": enum: ["Excellent", "Good", "Average", "Needs Improvement"],
-      default: "Average",
-        "summary": "A concise overall assessment.",
-        "strengths": ["Clear explanations"],
-        "improvements": ["Add more specific examples"],
+        "summary": "Overall assessment",
+        "strengths": [],
+        "improvements": [],
         "questionFeedback": [
           {
-            "questionId": "the actual question MongoDB _id",
+            "questionId": "MongoDB question ID",
             "score": 8,
-            "feedback": "A specific assessment of the answer.",
-            "strengths": ["Correct explanation"],
-            "improvements": ["Explain the trade-offs"]
+            "feedback": "Specific assessment",
+            "strengths": [],
+            "improvements": []
           }
         ]
       }
 
-      overallScore must be between 0 and 100.
-      Each question score must be between 0 and 10.
-      Include feedback for every question.
-      Use empty arrays when there are no strengths or improvements.
+      Do not calculate overallScore.
+      Do not invent answers.
     `,
     input: {
       role,
+
       questions: questions.map((q) => ({
         questionId: String(q._id),
         text: q.text,
@@ -44,6 +54,7 @@ export const evaluateInterview = async ({ role, questions, answers }) => {
         topic: q.topic,
         difficulty: q.difficulty,
       })),
+
       answers: answers.map((a) => ({
         questionId: String(a.questionId),
         answerText: a.answerText,
@@ -51,10 +62,36 @@ export const evaluateInterview = async ({ role, questions, answers }) => {
     },
   });
 
-  console.log("result api called");
+  // Calculate overall score using individual scores
+  const totalScore = result.questionFeedback.reduce(
+    (total, item) => total + item.score,
+    0
+  );
+
+  const maxScore = questions.length * 10;
+
+  const overallScore =
+    maxScore > 0
+      ? Math.round((totalScore / maxScore) * 100)
+      : 0;
+
+  // Determine performance
+  const performance =
+    overallScore >= 85
+      ? "Excellent"
+      : overallScore >= 70
+      ? "Good"
+      : overallScore >= 50
+      ? "Average"
+      : "Needs Improvement";
 
   return {
-    ...result,
+    overallScore,
+    performance,
+    summary: result.summary,
+    strengths: result.strengths,
+    improvements: result.improvements,
+    questionFeedback: result.questionFeedback,
     evaluatedAt: new Date(),
   };
 };

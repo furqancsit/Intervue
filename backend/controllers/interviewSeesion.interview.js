@@ -64,27 +64,27 @@ const submitAnswer = async (req, res) => {
 
     // 5. Prepare the saved answer
     const answerData = {
-  questionId: question._id,
-  answerText: answerText.trim(),
-  answerMode,
-  answeredAt: new Date(),
-};
+      questionId: question._id,
+      answerText: answerText.trim(),
+      answerMode,
+      answeredAt: new Date(),
+    };
 
-if (!session.answers) {
-  session.answers = [];
-}
+    if (!session.answers) {
+      session.answers = [];
+    }
 
-const existingAnswerIndex = session.answers.findIndex(
-  (a) => String(a.questionId) === String(question._id)
-);
+    const existingAnswerIndex = session.answers.findIndex(
+      (a) => String(a.questionId) === String(question._id),
+    );
 
-if (existingAnswerIndex !== -1) {
-  session.answers[existingAnswerIndex] = answerData;
-} else {
-  session.answers.push(answerData);
-}
+    if (existingAnswerIndex !== -1) {
+      session.answers[existingAnswerIndex] = answerData;
+    } else {
+      session.answers.push(answerData);
+    }
 
-await session.save();
+    await session.save();
     // 7. Return the result to React
     return res.status(200).json({
       success: true,
@@ -141,9 +141,6 @@ const completeInterview = async (req, res) => {
 
     // Return existing evaluation if already completed
     if (session.status === "completed" && session.evaluation) {
-
-   
-
       return res.status(200).json({
         success: true,
         message: "Evaluation already exists",
@@ -230,11 +227,10 @@ const getInterviewResult = async (req, res) => {
         sessionId: session._id,
         status: session.status,
         evaluation: session.evaluation,
-        answer:session.answers
-        
+        answer: session.answers,
+        question: session.questions,
       },
     });
-
   } catch (error) {
     console.error(error);
 
@@ -245,4 +241,4 @@ const getInterviewResult = async (req, res) => {
   }
 };
 
-export { submitAnswer, completeInterview,getInterviewResult };
+export { submitAnswer, completeInterview, getInterviewResult };

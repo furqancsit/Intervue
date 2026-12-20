@@ -20,37 +20,13 @@ import InterviewCreateOption from "./components/InterviewCreateOption";
 import ResumeInterview from "./interviews/components/ResumeInterview";
 import ResumeAnalysisPage from "./pages/ResumeAnalysisPage";
 import Footer from "./components/Footer";
+import MyResume from "./pages/MyResume";
 function App() {
   return (
     <BrowserRouter>
       <div className="min-h-screen flex flex-col">
         <Navbar />
 
-        {/* <main className="flex-grow">
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/login" element={<SignIn />} />
-            <Route path="/signup" element={<Signup />} />
-            <Route path="/pricing" element={<Pricing />} />
-            <Route path="/features" element={<Features />} />
-
-            <Route path="/profile" element={<Profile />} />
-            <Route path="/create-interview" element={<InterviewForm />} />
-            <Route path="/my-interview" element={<MyInterview />} />
-
-            <Route path="/interview/:id/start" element={<StartInterview />} />
-
-            <Route path="/interview/:id/room/:sessionId" element={<InterviewRoom />} />
-
-
-         
-            <Route path="/interview/:id/result/:sessionId" element={<InterviewResult />} />
-
-            <Route path="/dashboard" element={<Dashboard />} />
-
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </main> */}
         <main className="flex-grow">
           <Routes>
             {/* Public routes */}
@@ -83,7 +59,7 @@ function App() {
                 element={<InterviewResult />}
               />
 
-              <Route path="/create-interview" element={<InterviewCreateOption />} />
+              <Route path="/create-interview" element={<InterviewCreateOption />} />  
 
               <Route path="/resume-based" element={<ResumeInterview />} />
 
@@ -91,8 +67,13 @@ function App() {
                 path="/resume-analysis/:resumeId"
                 element={<ResumeAnalysisPage />}
               />
+              
+            
             </Route>
-
+  <Route
+                path="/resume/:resumeId"
+                element={<MyResume />}
+              />
             {/* Not found */}
             <Route path="*" element={<NotFound />} />
           </Routes>

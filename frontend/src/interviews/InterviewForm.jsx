@@ -182,7 +182,7 @@ const InterviewForm = () => {
                         difficulty: level,
                       }))
                     }
-                    className={`rounded-lg border px-3 py-3 text-sm font-medium capitalize transition ${
+                    className={`rounded-lg border px-3 py-3 text-sm font-medium cursor-pointer capitalize transition ${
                       formData.difficulty === level
                         ? "border-amber-200 bg-amber-500/10 text-amber-600"
                         : "border-slate-800 bg-black/40 text-slate-400 hover:border-slate-600"

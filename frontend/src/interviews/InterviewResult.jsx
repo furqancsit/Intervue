@@ -16,8 +16,8 @@ const InterviewResult = () => {
           signal: controller.signal,
         });
 
-        console.log("Interview result fetched:", response.data);
-
+        console.log("FULL RESULT:", response);
+        console.log("QUESTIONS:", response.data.question);
         setResult(response.data);
       } catch (err) {
         if (err.name !== "CanceledError") {
@@ -43,38 +43,143 @@ const InterviewResult = () => {
   }
 
   const evaluation = result.evaluation;
+ return (
+    <div className="min-h-screen mx-auto max-w-6xl px-5 lg:px-8 bg-blend-color text-white p-6">
 
-  return (
-    <div className="min-h-screen bg-black text-white p-8 mx-auto max-w-6xl px-5 py-20 sm:py-24 lg:px-8 lg:py-32">
-      <h1 className="text-3xl font-bold">Interview Results</h1>
+      {/* Overall Evaluation */}
+      <div className="bg-gray-950 border border-gray-800 p-6 rounded-xl mb-8">
 
-      <h2 className="text-5xl font-bold text-amber-300 mt-6">
-        {evaluation.overallScore}/100
+        <h2 className="text-2xl font-medium text-amber-300 mb-4">
+          Interview Results
+        </h2>
+
+        <p className="text-3xl font-bold text-green-400">
+          {evaluation.overallScore}/100
+        </p>
+
+        <p className="text-lg mt-2">
+          Performance: {evaluation.performance}
+        </p>
+
+        <p className="text-gray-400 mt-4">
+          {evaluation.summary}
+        </p>
+
+        <h3 className="text-green-400 font-semibold mt-5">
+          Overall Strengths
+        </h3>
+
+        {evaluation.strengths?.length > 0 ? (
+          evaluation.strengths.map((item, i) => (
+            <p key={i} className="mt-2 text-gray-300">
+              • {item}
+            </p>
+          ))
+        ) : (
+          <p className="text-gray-500 mt-2">
+            No strengths recorded.
+          </p>
+        )}
+
+        <h3 className="text-amber-400 font-semibold mt-5">
+          Overall Improvements
+        </h3>
+
+        {evaluation.improvements?.map((item, i) => (
+          <p key={i} className="mt-2 text-gray-300">
+            • {item}
+          </p>
+        ))}
+      </div>
+
+      {/* Questions and Feedback */}
+      <h2 className="text-2xl font-medium text-amber-300 mb-5 px-2">
+        Interview Questions & Feedback
       </h2>
 
-      <h3 className="text-xl mt-3">{evaluation.performance}</h3>
+      {result.question?.map((item, index) => {
 
-      <p className="text-gray-400 mt-4">{evaluation.summary}</p>
+        const userAnswer = result.answer?.find(
+          (ans) =>
+            String(ans.questionId) === String(item._id)
+        );
 
-      <h2 className="text-2xl mt-8 mb-4">Improvements</h2>
+        const feedback = evaluation.questionFeedback?.find(
+          (feedback) =>
+            String(feedback.questionId) === String(item._id)
+        );
 
-      {evaluation.improvements?.map((item, index) => (
-        <p key={index} className="mb-2">
-          • {item}
-        </p>
-      ))}
+        return (
+          <div
+            key={item._id || index}
+            className="bg-gray-950 border border-gray-800 p-5 rounded-xl mb-5"
+          >
+            <h3 className="font-semibold text-lg">
+              Question {item.order || index + 1}
+            </h3>
 
-      <h2 className="text-2xl mt-8 mb-4">Question Feedback</h2>
+            <p className="text-white mt-3">
+              {item.text}
+            </p>
 
-      {evaluation.questionFeedback?.map((item, index) => (
-        <div key={item.questionId} className="bg-gray-950 p-5 rounded-xl mb-4">
-          <h3 className="font-semibold">Question {index + 1}</h3>
+            <p className="text-gray-400 mt-5 font-semibold">
+              Your Answer
+            </p>
 
-          <p className="text-amber-300 mt-2">Score: {item.score}/10</p>
+            <p className="text-gray-300 mt-2 whitespace-pre-wrap">
+              {userAnswer?.answerText || "Not answered"}
+            </p>
 
-          <p className="text-gray-400 mt-2">{item.feedback}</p>
-        </div>
-      ))}
+            {feedback ? (
+              <>
+                <p className="text-amber-300 mt-5 font-semibold">
+                  Score: {feedback.score}/5
+                </p>
+                <p className="text-gray-400 mt-2">
+                  {feedback.feedback}
+                </p>
+
+                <h4 className="text-green-400 mt-4 font-semibold">
+                  Strengths
+                </h4>
+
+                {feedback.strengths?.length > 0 ? (
+                  feedback.strengths.map((strength, i) => (
+                    <p key={i} className="text-gray-300 mt-1">
+                      • {strength}
+                    </p>
+                  ))
+                ) : (
+                  <p className="text-gray-500 mt-1">
+                    No strengths recorded.
+                  </p>
+                )}
+
+                <h4 className="text-amber-400 mt-4 font-semibold">
+                  Improvements
+                </h4>
+
+                {feedback.improvements?.length > 0 ? (
+                  feedback.improvements.map((improvement, i) => (
+                    <p key={i} className="text-gray-300 mt-1">
+                      • {improvement}
+                    </p>
+                  ))
+                ) : (
+                  <p className="text-gray-500 mt-1">
+                    No improvements recorded.
+                  </p>
+                )}
+              </>
+            ) : (
+              <p className="text-gray-500 mt-4">
+                No AI feedback available for this question.
+              </p>
+            )}
+          </div>
+        );
+      })}
+
     </div>
   );
 };

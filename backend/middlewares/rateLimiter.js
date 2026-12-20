@@ -54,3 +54,12 @@ export const loginLimiter = rateLimit({
   standardHeaders: "draft-8",
   legacyHeaders: false,
 });
+
+export const resumeUploadLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 3,
+  message: {
+    success: false,
+    message: "Too many upload attempts. Please try again after one minute.",
+  },
+});

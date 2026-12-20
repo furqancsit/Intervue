@@ -7,7 +7,7 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
-      maxlength:20
+      maxlength: 20,
     },
     email: {
       type: String,
@@ -20,36 +20,48 @@ const userSchema = new mongoose.Schema(
       type: String,
       select: false,
       minlength: 6,
-      
     },
-    googleId: { 
+    googleId: {
       type: String,
       unique: true,
       sparse: true,
     },
 
-    plan:{
-      type : String,
-      enum:["free", "paid"],
-      default : "free"
+    plan: {
+      type: String,
+      enum: ["free", "paid"],
+      default: "free",
     },
-       interviewUsage: {
+    freeInterviewUsed: {
+      type: Boolean,
+      default: false,
+    },
+
+    monthlyInterviewUsage: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    resumeAnalysisUsed: {
       type: Number,
       default: 0,
       min: 0,
     },
 
-      },
+    usageResetAt: {
+      type: Date,
+      default: null,
+    },
+  },
   {
     timestamps: true,
   },
 );
 
 userSchema.pre("save", async function () {
-  if (!this.isModified("password")) return ;
+  if (!this.isModified("password")) return;
 
   this.password = await bcrypt.hash(this.password, 10);
-  
 });
 
 userSchema.methods.isPasswordCorrect = async function (password) {

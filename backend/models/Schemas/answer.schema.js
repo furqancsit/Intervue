@@ -1,4 +1,4 @@
-import mongoose, { Schema }  from "mongoose"
+import mongoose, { Schema } from "mongoose";
 
 const answerSchema = new mongoose.Schema(
   {
@@ -22,9 +22,13 @@ const answerSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    answerMode: {
+      type: String,
+      enum: ["text", "voice"],
+      default: "text",
+    },
   },
   { _id: false },
 );
 
-
-export default answerSchema
+export default answerSchema;

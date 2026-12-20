@@ -41,9 +41,9 @@ const Navbar = () => {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b  bg-black ">
-      <nav className="mx-auto max-w-6xl px-5 lg:px-8">
-        <div className="flex h-16 min-h-[68px] items-center justify-between">
+    <header className="sticky top-0 z-50 w-full border-b bg-black">
+      <nav className="mx-auto max-w-6xl px-5 lg:px-8 ">
+        <div className="flex h-14 items-center justify-between md:h-16">
           {/* Logo */}
           <Link
             to="/"
@@ -78,15 +78,15 @@ const Navbar = () => {
 
                   <div className="invisible absolute right-0 top-full z-50 mt-2 w-40 rounded-lg border border-slate-700 bg-slate-900 p-2 opacity-0 shadow-xl transition-all group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
                     <Link
-  to="/profile"
-  className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-300 transition-all duration-200 hover:bg-white/[0.06] hover:text-white"
->
-  <UserRound
-    size={17}
-    className="text-gray-400 transition-colors group-hover:text-amber-400"
-  />
-  <span>My Profile</span>
-</Link>
+                      to="/profile"
+                      className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-300 transition-all duration-200 hover:bg-white/[0.06] hover:text-white"
+                    >
+                      <UserRound
+                        size={17}
+                        className="text-gray-400 transition-colors group-hover:text-amber-400"
+                      />
+                      <span>My Profile</span>
+                    </Link>
                     <button
                       onClick={handleLogout}
                       className="w-full rounded-md px-3 py-2 text-left text-sm text-red-400 transition hover:bg-slate-800 cursor-pointer"
@@ -94,7 +94,6 @@ const Navbar = () => {
                       <span className="mr-2">↪</span>
                       Logout
                     </button>
-                    
                   </div>
                 </div>
 

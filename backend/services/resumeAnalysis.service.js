@@ -68,6 +68,8 @@ RULES:
     input,
   });
 
+
+  console.log("REEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE ai call anylyse")
   // Basic response validation
   if (
   !Array.isArray(result.skills) ||

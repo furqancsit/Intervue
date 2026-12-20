@@ -30,7 +30,6 @@ export default function MyInterview() {
 
       const { data } = await axios.get(`/api/v1/interview/get`);
 
-     
       // Adjust according to your API response structure
       setInterviews(data.interviews || data.data || []);
     } catch (err) {
@@ -167,6 +166,8 @@ export default function MyInterview() {
             <p className="text-zinc-500 text-sm mt-2">
               Your created interviews will appear here.
             </p>
+
+            
           </div>
         )}
 
