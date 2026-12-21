@@ -1,5 +1,3 @@
-//  submitAnswer,
-//   completeInterview,
 
 import mongoose from "mongoose";
 import InterviewSession from "../models/InterviewSession.js";
