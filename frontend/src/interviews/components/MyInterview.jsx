@@ -13,6 +13,7 @@ import {
   Search,
   Link,
 } from "lucide-react";
+import api from "../api/axios";
 
 export default function MyInterview() {
   const [interviews, setInterviews] = useState([]);
@@ -28,7 +29,7 @@ export default function MyInterview() {
       setLoading(true);
       setError("");
 
-      const { data } = await axios.get(`/api/v1/interview/get`);
+      const { data } = await api.get(`/interview/get`);
 
       // Adjust according to your API response structure
       setInterviews(data.interviews || data.data || []);

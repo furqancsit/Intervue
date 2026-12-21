@@ -12,9 +12,10 @@ import {
   ShieldCheck,
   CaptionsOff,
 } from "lucide-react";
-import axios from "axios";
+
 import { useNavigate } from "react-router-dom";
 import { getApiErrorMessage, toastApiPromise } from "../../utils/notifications";
+import api from "../api/axios";
 
 const ResumeInterview = () => {
   const navigate = useNavigate();
@@ -81,7 +82,7 @@ const ResumeInterview = () => {
 
       formData.append("resume", file);
       const res = await toastApiPromise(
-        axios.post("/api/v1/resume/upload", formData),
+        api.post("/resume/upload", formData),
         {
           loading: "Uploading resume...",
           success: "Resume uploaded successfully!",
