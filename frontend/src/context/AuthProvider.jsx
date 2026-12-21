@@ -1,7 +1,7 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
 import axios from "axios";
-
+import api from "../interviews/api/axios";
 const AuthContext = createContext(null);
 
 export const AuthContextProvider = ({ children }) => {
@@ -10,7 +10,7 @@ export const AuthContextProvider = ({ children }) => {
 
   const getMe = async () => {
     try {
-      const { data } = await axios.get("/api/v1/auth/me", {
+      const { data } = await api.get("/auth/me", {
         withCredentials: true,
       });
 
@@ -29,8 +29,8 @@ export const AuthContextProvider = ({ children }) => {
 
   const logout = async () => {
     try {
-      await axios.post(
-        "/api/v1/auth/logout",
+      await api.post(
+        "/auth/logout",
         {},
         { withCredentials: true }
       );
