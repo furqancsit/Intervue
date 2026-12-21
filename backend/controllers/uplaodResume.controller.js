@@ -3,7 +3,7 @@ import path from "path";
 import mammoth from "mammoth";
 import { PDFParse } from "pdf-parse";
 import { uploadToCloudinary } from "../services/uploadToCloudinary.js";
-import Resume from "../models/Resume.model.js";
+import Resume from "../models/resume.model.js";
 import User from "../models/user.model.js";
 const checkInterviewLimit = async (userId) => {
   const user = await User.findById(userId).select(

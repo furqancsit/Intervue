@@ -1,6 +1,6 @@
 import { analyzeResume } from "../services/resumeAnalysis.service.js";
 import checkResumeAnalysisLimit from "../config/checkResumeAnalysisLimit.js";
-import Resume from "../models/Resume.model.js";
+import Resume from "../models/resume.model.js";
 export const analyzeResumeController = async (req, res) => {
   try {
     const { resumeId } = req.params;
