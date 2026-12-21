@@ -2,7 +2,7 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, Sparkles } from "lucide-react";
 
-const CTA = () => {
+const Cta = () => {
   return (
     <section className="relative overflow-hidden bg-black px-5 py-20 text-white sm:py-24 lg:px-8">
 
@@ -55,4 +55,4 @@ const CTA = () => {
   );
 };
 
-export default CTA;
+export default Cta;
