@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { loginWithGoogle, register } from "../api/Auth";
 import { GoogleAuthButton } from "../googleAuthButton";
 import { toast } from "react-hot-toast";
-import { useAuth } from "../../context/authProvider";
+import { useAuth } from "../../context/AuthProvider";
 import { toastApiPromise } from "../../utils/notifications";
 
 const Signup = () => {

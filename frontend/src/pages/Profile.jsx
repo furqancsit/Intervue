@@ -13,7 +13,7 @@ import {
 import { useNavigate } from "react-router-dom";
 
 // Replace this import with your actual AuthContext
-import { useAuth } from "../context/authProvider";
+import { useAuth } from "../context/AuthProvider";
 
 export default function Profile() {
   const { user, logout } = useAuth();

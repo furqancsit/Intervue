@@ -5,7 +5,7 @@ import { GoogleAuthButton } from "../googleAuthButton";
 import { useNavigate } from "react-router-dom";
 import { login, loginWithGoogle } from "../api/Auth";
 
-import { useAuth } from "../../context/authProvider";
+import { useAuth } from "../../context/AuthProvider";
 import { toast } from "react-hot-toast";
 import {
   getApiErrorMessage,

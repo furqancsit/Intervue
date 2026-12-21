@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { UserRound } from "lucide-react";
-import { useAuth } from "../context/authProvider";
+import { useAuth } from "../context/AuthProvider";
 import { logout } from "../auth/api/Auth";
 import { toastApiPromise } from "../utils/notifications";
 
