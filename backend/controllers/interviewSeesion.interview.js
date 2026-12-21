@@ -1,7 +1,7 @@
 
 import mongoose from "mongoose";
 import InterviewSession from "../models/InterviewSession.js";
-import { evaluateInterview } from "../utils/EvaluateInterview.js";
+import { evaluateInterview } from "../utils/evaluateInterview.js";
 import Interview from "../models/interview.model.js";
 
 const submitAnswer = async (req, res) => {
