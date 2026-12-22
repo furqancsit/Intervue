@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import axios from "axios";
+
 import {
   Plus,
   BrainCircuit,
@@ -17,6 +17,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import api from "./interviews/api/axios";
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -35,7 +36,7 @@ export default function Dashboard() {
       setLoading(true);
       setError("");
 
-      const { data } = await axios.get("/api/v1/interview/get");
+      const { data } = await api.get("/api/v1/interview/get");
 
       const interviewData = data.interviews || data.data || [];
 
