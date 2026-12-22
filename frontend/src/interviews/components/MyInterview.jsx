@@ -18,7 +18,7 @@ import api from "../api/axios";
 export default function MyInterview() {
   const [interviews, setInterviews] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useStdate("");
+  const [error, setError] = useState("");
 
   useEffect(() => {
     fetchInterviews();
