@@ -36,7 +36,7 @@ export default function Dashboard() {
       setLoading(true);
       setError("");
 
-      const { data } = await api.get("/api/v1/interview/get");
+      const { data } = await api.get("/interview/get");
 
       const interviewData = data.interviews || data.data || [];
 
